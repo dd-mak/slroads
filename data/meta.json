@@ -1,5 +1,5 @@
 {
- "updated": "2026-10-04",
+ "updated": "2026-12-01",
  "files": {
   "1": [
    "roads_t1.geojson"
@@ -16,12 +16,11 @@
   ]
  },
  "counts": {
-  "roads_t1": 886,
-  "roads_t2": 1633,
-  "roads_unclassified": 14059,
-  "roads_residential": 20851,
-  "roads_track": 17928,
-  "roads_service": 2178,
-  "roads_path": 52773
+  "roads_t1": 894,
+  "roads_t2": 1635,
+  "roads_residential": 20006,
+  "roads_track": 18016,
+  "roads_service": 2252,
+  "roads_path": 51766
  }
 }
