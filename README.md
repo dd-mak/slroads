@@ -33,3 +33,17 @@ Local: `python -m unittest discover -s scripts -p 'test_*.py'` then `python scri
 Settings → Pages → Deploy from branch → main / root.
 
 Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Basemap © CARTO.
+
+## Experimental Freetown Space Syntax
+
+The independent **Update Freetown urban analysis** workflow runs on the eighth day of each month at 04:00 UTC, or manually. It uses Cityseer 5.8.0 and its OSM network preparation and angular segment centrality methods. The study window is an approximate bounding box (-13.31, 8.38, -13.15, 8.51), projected to UTM zone 28N (EPSG:32628) with an 800 m network-context buffer. Metrics use an 800 m network threshold and are published for segments whose midpoints lie inside the study window.
+
+- Integration: Cityseer's Hillier angular closeness (`cc_hillier_800_ang`).
+- Choice: angular betweenness (`cc_betweenness_800_ang`).
+- Outputs: `data/freetown_syntax.geojson` and `data/freetown_syntax_meta.json` (actual values and quantiles, version, timestamp and geometry checksum).
+
+These are experimental theoretical network indicators, not observed movement, and do not include terrain, population or traffic weights. The study boundary is not an official city boundary. Geometry and results require local validation. Segment IDs are snapshot-local. No frontend changes are included. The files appear only after a successful workflow.
+
+Local: install `scripts/requirements-urban.txt`, run `python scripts/build_urban.py --smoke-test`, then `python scripts/build_urban.py`.
+
+Reference: https://cityseer.benchmarkurbanism.com/guide/centrality/
