@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "updated": "2026-12-03T10:22:28.957433+00:00",
+  "experimental": true,
+  "source": "OpenStreetMap contributors",
+  "cityseer_version": "5.8.0",
+  "radius_m": 800,
+  "buffer_m": 800,
+  "study_bbox": [
+    -13.31,
+    8.38,
+    -13.15,
+    8.51
+  ],
+  "analysis_crs": 32628,
+  "segments": 12440,
+  "metrics": {
+    "integration": {
+      "valid": 12440,
+      "missing": 0,
+      "min": 0.1693221484930775,
+      "max": 108.52611059499053,
+      "quantiles": [
+        0.1693221484930775,
+        12.60859269928825,
+        20.173496402931477,
+        27.9471402317272,
+        41.59595646203621,
+        108.52611059499053
+      ]
+    },
+    "choice": {
+      "valid": 12440,
+      "missing": 0,
+      "min": 0.0,
+      "max": 9062.0,
+      "quantiles": [
+        0.0,
+        0.0,
+        78.5,
+        276.5,
+        704.5,
+        9062.0
+      ]
+    }
+  },
+  "metric_columns": {
+    "integration": "cc_hillier_800_ang",
+    "choice": "cc_betweenness_800_ang"
+  },
+  "geometry_sha256": "f0cfe7b9fd7493060445c67a181f9f77342c48350f713c2e3b0c1e47454a2763",
+  "limitations": "Approximate study window; theoretical angular centrality, not observed movement. No terrain, traffic or population weighting."
+}
