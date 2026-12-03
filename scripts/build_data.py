@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a validated nationwide OSM snapshot and compact analytics. Standard library only."""
 import json, math, os, sys, time, datetime, urllib.parse, urllib.request
-import re, tempfile
+import re, tempfile, hashlib, gzip
 from pathlib import Path
 
 OVP = ["https://overpass-api.de/api/interpreter",
@@ -56,23 +56,117 @@ def feature(e, known):
         "tracktype_raw": tt,
         "km": km(co)}}
 
-def overpass(query, tries=6):
+def overpass(query, tries=3):
     last = None
     for i in range(tries):
         url = OVP[i % len(OVP)]
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query}).encode(),
                                          headers={"User-Agent": "sierra-leone-roads/1.0 (31 Day OSM Challenge)"})
-            j = json.load(urllib.request.urlopen(req, timeout=900))
+            j = json.load(urllib.request.urlopen(req, timeout=180))
             if j.get("remark"): raise RuntimeError(j["remark"])
-            return j["elements"]
+            elements = j["elements"]
+            if not isinstance(elements, list):
+                raise ValueError("Invalid Overpass elements")
+            return elements
         except Exception as ex:
-            last = ex; print(f"  attempt {i+1} failed: {ex}", file=sys.stderr); time.sleep(20 * (i + 1))
+            last = ex; print(f"  attempt {i+1}/{tries} failed at {url}: {ex}", file=sys.stderr, flush=True)
+            if i + 1 < tries:
+                time.sleep(10 * (2 ** i))
     raise last
 
-def classes_query(classes):
+def classes_query(classes, bbox=None):
     tags = "|".join(x for c in classes for x in ([c, c + "_link"] if c in ("motorway", "trunk", "primary", "secondary", "tertiary") else EXTRA.get(c, [c])))
-    return f'[out:json][timeout:600];{AREA}way["highway"~"^({tags})$"](area.a);out geom tags;'
+    spatial = "(" + ",".join(f"{v:.6f}" for v in bbox) + ")" if bbox else ""
+    return f'[out:json][timeout:120];{AREA}way["highway"~"^({tags})$"]{spatial}(area.a);out geom tags;'
+
+
+
+# South, west, north, east. Deliberately wider than Sierra Leone; the
+# administrative area filter excludes ways outside the country.
+COUNTRY_BBOX = (6.0, -14.0, 10.5, -10.0)
+LARGE_GROUPS = {"roads_unclassified", "roads_residential", "roads_track", "roads_path"}
+
+def quarters(bbox):
+    s, w, n, e = bbox
+    y, x = (s + n) / 2, (w + e) / 2
+    return [(s,w,y,x), (s,x,y,e), (y,w,n,x), (y,x,n,e)]
+
+def checked_elements(elements):
+    if not isinstance(elements, list):
+        raise ValueError("Invalid response: expected element list")
+    for e in elements:
+        if (not isinstance(e, dict) or e.get("type") != "way"
+                or not isinstance(e.get("id"), int)
+                or not isinstance(e.get("tags"), dict)
+                or not isinstance(e.get("geometry"), list)
+                or len(e["geometry"]) < 2):
+            raise ValueError("Invalid or incomplete way in Overpass response")
+        for p in e["geometry"]:
+            if not (-180 <= p["lon"] <= 180 and -90 <= p["lat"] <= 90):
+                raise ValueError("Invalid Overpass coordinates")
+    return elements
+
+def checkpoint_query(query, cache):
+    # Cache successful responses only, scoped to the UTC snapshot day and
+    # exact query. Never use checkpoint files from a previous day.
+    key = hashlib.sha256(query.encode()).hexdigest()
+    path = cache / (key + ".json.gz")
+    if path.exists():
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                elements = checked_elements(json.load(fh))
+            print(f"  checkpoint: {len(elements)} ways", flush=True)
+            return elements
+        except (OSError, EOFError, ValueError, KeyError, TypeError):
+            path.unlink(missing_ok=True)
+    elements = checked_elements(overpass(query))
+    with tempfile.NamedTemporaryFile(dir=cache, delete=False) as fh:
+        tmp = Path(fh.name)
+    try:
+        with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+            json.dump(elements, fh, separators=(",", ":"), allow_nan=False)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return elements
+
+def download_group(name, classes, cache):
+    ways = {}
+    def merge(elements):
+        for e in elements:
+            prior = ways.get(e["id"])
+            # out geom without an output bbox returns the entire way,
+            # so overlapping tile responses should match. Do not silently
+            # accept conflicting geometry or tags from inconsistent snapshots.
+            if prior is not None and (prior["geometry"] != e["geometry"] or prior["tags"] != e["tags"]):
+                raise ValueError(f"Conflicting versions of way {e['id']}; retry with fresh checkpoints")
+            ways[e["id"]] = e
+
+    def tile(bbox, depth=0):
+        print(f"  spatial tile {bbox}", flush=True)
+        try:
+            elements = checkpoint_query(classes_query(classes, bbox), cache)
+        except Exception:
+            if depth >= 3:
+                raise
+            print("  splitting failed tile into four", flush=True)
+            for child in quarters(bbox):
+                tile(child, depth + 1)
+            return
+        merge(elements)
+
+    if name not in LARGE_GROUPS:
+        try:
+            elements = checkpoint_query(classes_query(classes), cache)
+        except Exception:
+            print("  country query failed; switching to spatial tiles", flush=True)
+        else:
+            merge(elements)
+            return list(ways.values())
+    for bbox in quarters(COUNTRY_BBOX):
+        tile(bbox)
+    return list(ways.values())
 
 
 # All distances are mapped way lengths, not estimates of physical road construction.
@@ -148,6 +242,8 @@ def main(out_dir="data"):
     out.mkdir(parents=True, exist_ok=True)
     now = datetime.datetime.now(datetime.timezone.utc)
     day = now.date().isoformat()
+    cache = Path(os.environ.get("SLROADS_CHECKPOINT_DIR", str(out.parent / ".slroads-checkpoints"))) / day
+    cache.mkdir(parents=True, exist_ok=True)
     previous = read_json(out / "meta.json", {}) or {}
     history = read_json(out / "history.json", {"schema": SCHEMA, "months": []})
     if history.get("schema") != SCHEMA or not isinstance(history.get("months"), list):
@@ -162,7 +258,7 @@ def main(out_dir="data"):
         stage = Path(tmp)
         for name, (tier, cs) in GROUPS.items():
             print(name, flush=True)
-            raw = overpass(classes_query(cs))
+            raw = download_group(name, cs, cache)
             feats = []
             for e in raw:
                 f = feature(e, set(cs))
