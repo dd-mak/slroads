@@ -27,7 +27,12 @@ def study_area():
     return gpd.GeoSeries([box(*BOUNDS)], crs=4326).to_crs(CRS).iloc[0]
 
 def prepare_results(cn, area):
-    cn.centrality_simplest(distances=[RADIUS])
+    cn.centrality_simplest(
+        distances=[RADIUS],
+        closeness={"density": "1", "farness": "1 + c / 90"},
+        betweenness={"betweenness": "1"},
+        postprocess={"hillier": "density**2 / farness"},
+    )
     result = cn.to_geopandas()
     if result.crs is None:
         raise ValueError("Missing result CRS")
@@ -37,7 +42,7 @@ def prepare_results(cn, area):
         raise ValueError("Expected nonempty street segment LineStrings")
     for name, col in METRICS.items():
         if col not in result:
-            raise ValueError(f"Missing Cityseer metric: {col}")
+            raise ValueError(f"Missing Cityseer metric: {col}; available columns: {list(result.columns)}")
         result[name] = result[col].astype(float)
         result.loc[~np.isfinite(result[name]) | (result[name] < 0), name] = np.nan
         if not result[name].notna().any():
