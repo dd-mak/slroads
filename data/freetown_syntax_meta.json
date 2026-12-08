@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-03T10:22:28.957433+00:00",
+  "updated": "2026-12-08T15:15:14.083801+00:00",
   "experimental": true,
   "source": "OpenStreetMap contributors",
   "cityseer_version": "5.8.0",
@@ -48,6 +48,6 @@
     "integration": "cc_hillier_800_ang",
     "choice": "cc_betweenness_800_ang"
   },
-  "geometry_sha256": "f0cfe7b9fd7493060445c67a181f9f77342c48350f713c2e3b0c1e47454a2763",
+  "geometry_sha256": "0f4c8ab4aaeb70c3e9146546684cf74579b0d60c4d67937b5ce55fb3b43052fe",
   "limitations": "Approximate study window; theoretical angular centrality, not observed movement. No terrain, traffic or population weighting."
 }
