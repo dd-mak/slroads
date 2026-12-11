@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build a validated nationwide OSM snapshot and compact analytics. Standard library only."""
+"""Build a validated nationwide OSM snapshot and compact analytics."""
+import argparse
 import json, math, os, sys, time, datetime, urllib.parse, urllib.request
 import re, tempfile, hashlib, gzip
 from pathlib import Path
@@ -237,19 +238,65 @@ def validate_features(feats, name, previous_count):
             if not (-180 <= x <= 180 and -90 <= y <= 90):
                 raise ValueError(f"{name}: invalid coordinate")
 
-def main(out_dir="data"):
+def pbf_snapshot(path):
+    """Read a single point-in-time extract, classifying each supported way once."""
+    import osmium
+    group_by_class = {cls: name for name, (_, classes) in GROUPS.items() for cls in classes}
+    groups = {name: [] for name in GROUPS}
+
+    class Reader(osmium.SimpleHandler):
+        def way(self, way):
+            highway = way.tags.get("highway", "")
+            cls = HW.get(highway.removesuffix("_link"), highway.removesuffix("_link"))
+            name = group_by_class.get(cls)
+            if name is None:
+                return
+            if len(way.nodes) < 2 or not all(n.location.valid() for n in way.nodes):
+                raise ValueError(f"Incomplete geometry for supported OSM way {way.id}")
+            tags = {k: way.tags.get(k, "") for k in
+                    ("highway", "name", "ref", "surface", "maxspeed", "lit", "tracktype")}
+            row = {"id": way.id, "tags": tags,
+                   "geometry": [{"lon": n.lon, "lat": n.lat} for n in way.nodes]}
+            f = feature(row, {cls})
+            if f is None:
+                raise ValueError(f"Unsupported geometry for road {way.id}")
+            groups[name].append(f)
+
+    with osmium.io.Reader(str(path)) as reader:
+        timestamp = reader.header().get("osmosis_replication_timestamp")
+    if not timestamp:
+        raise ValueError("OSM extract has no source timestamp")
+    asof = datetime.datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    if not asof.tzinfo:
+        raise ValueError("OSM extract's source timestamp has no timezone")
+    with path.open("rb") as fp:
+        digest = hashlib.file_digest(fp, "sha256").hexdigest()
+    Reader().apply_file(str(path), locations=True, idx="flex_mem")
+    source = {"method": "geofabrik-pbf-v1", "provider": "Geofabrik",
+              "osm_attribution": "© OpenStreetMap contributors (ODbL)",
+              "url": "https://download.geofabrik.de/africa/sierra-leone/index.html",
+              "timestamp": asof.isoformat(), "sha256": digest}
+    return groups, source
+
+
+def main(out_dir="data", pbf=None):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     now = datetime.datetime.now(datetime.timezone.utc)
-    day = now.date().isoformat()
+    pbf_groups, source = pbf_snapshot(Path(pbf)) if pbf else (None, {"method": "overpass-live-v1"})
+    day = source["timestamp"][:10] if pbf else now.date().isoformat()
+    if day > now.date().isoformat():
+        raise ValueError("Input data timestamp is in the future")
     cache = Path(os.environ.get("SLROADS_CHECKPOINT_DIR", str(out.parent / ".slroads-checkpoints"))) / day
     cache.mkdir(parents=True, exist_ok=True)
     previous = read_json(out / "meta.json", {}) or {}
+    if previous.get("updated", "")[:10] > day:
+        raise ValueError("Refusing to replace the snapshot with older data")
     history = read_json(out / "history.json", {"schema": SCHEMA, "months": []})
     if history.get("schema") != SCHEMA or not isinstance(history.get("months"), list):
         raise ValueError("Unsupported history schema")
     meta = {"updated": day, "files": {"1": [], "2": [], "3": []}, "counts": {},
-            "schema": SCHEMA, "complete": True, "datasets": {}}
+            "schema": SCHEMA, "complete": True, "datasets": {}, "source": source}
     national = profile()
     classes = {c: profile() for _, cs in GROUPS.values() for c in cs}
     seen = set()
@@ -258,17 +305,20 @@ def main(out_dir="data"):
         stage = Path(tmp)
         for name, (tier, cs) in GROUPS.items():
             print(name, flush=True)
-            raw = download_group(name, cs, cache)
-            feats = []
-            for e in raw:
-                f = feature(e, set(cs))
-                if f is None:
-                    raise ValueError(f"{name}: invalid or unexpected way {e.get('id')}")
-                p = f["properties"]
-                if p["id"] in seen:
-                    raise ValueError(f"Duplicate OSM way {p['id']}")
-                seen.add(p["id"])
-                feats.append(f)
+            if pbf_groups is not None:
+                feats = pbf_groups.pop(name)
+            else:
+                feats = []
+                for e in download_group(name, cs, cache):
+                    f = feature(e, set(cs))
+                    if f is None:
+                        raise ValueError(f"{name}: invalid or unexpected way {e.get('id')}")
+                    feats.append(f)
+            for f in feats:
+                way = f["properties"]["id"]
+                if way in seen:
+                    raise ValueError(f"Duplicate OSM way {way}")
+                seen.add(way)
             filename = name + ".geojson"
             count = previous.get("counts", {}).get(name)
             if count is None and (out / filename).exists():
@@ -287,9 +337,10 @@ def main(out_dir="data"):
             meta["datasets"][name] = {"updated": day, "ways": len(feats),
                                       "bytes": (stage / filename).stat().st_size}
             print(f"  {len(feats)} ways", flush=True)
-            time.sleep(10)
+            if not pbf:
+                time.sleep(10)
         stats = rounded({"schema": SCHEMA, "updated": day, "complete": True,
-                         "national": national, "classes": classes})
+                         "source": source, "national": national, "classes": classes})
         def quality(p):
             return p["coverage"]
         write_json(stage / "stats.json", stats)
@@ -298,14 +349,23 @@ def main(out_dir="data"):
                    "classes": {k: quality(v) for k,v in stats["classes"].items()}})
         # Keep one fully validated observation per UTC month; reruns replace that month.
         month = day[:7]
+        # Do not stitch observations from different selection methods into one trend.
+        if history.get("method", "overpass-live-v1") != source["method"] and history["months"]:
+            print("Starting a new comparable history baseline for", source["method"], flush=True)
+            write_json(stage / ("history-" + history.get("method", "overpass-live-v1") + ".json"), history)
+            history = {"schema": SCHEMA, "months": []}
         entries = {x["month"]: x for x in history["months"]}
         entries[month] = {"month": month, "updated": day, "national": stats["national"],
                           "classes": stats["classes"]}
         write_json(stage / "history.json", {"schema": SCHEMA,
-                   "months": [entries[k] for k in sorted(entries)]})
+                   "method": source["method"], "months": [entries[k] for k in sorted(entries)]})
         write_json(stage / "meta.json", meta)
         for path in sorted(stage.iterdir(), key=lambda p: p.name == "meta.json"):
             os.replace(path, out / path.name)
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pbf", type=Path, help="A validated Geofabrik Sierra Leone .osm.pbf")
+    parser.add_argument("--out-dir", default="data")
+    args = parser.parse_args()
+    main(args.out_dir, args.pbf)
