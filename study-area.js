@@ -107,18 +107,18 @@
     }
   };
   function mount({map,getRoads,getLanguage=()=>document.documentElement.lang,getClassLabel=k=>k,
-                  getLoadState=()=>null, loadLocal=null, cityBounds=null, defaultCentre=null, panel=document.getElementById('panel-city')}){
+                  getLoadState=()=>null, loadLocal=null, initialRadius=2000, onSelectionChange=()=>{}, cityBounds=null, defaultCentre=null, panel=document.getElementById('panel-city')}){
     if(!map||!panel||panel.querySelector('.sl-study'))return null;
     const labels=()=>LANGUAGES[getLanguage()]||LANGUAGES.en;
     const SOURCE='sl-study-area', FILL='sl-study-area-fill', EDGE='sl-study-area-edge', HALO='sl-study-area-halo';
-    let enabled=false, center=null, radius=2000, marker=null, pin=null, pending=0, outline=0,
+    let enabled=false, center=null, radius=initialRadius, marker=null, pin=null, pending=0, outline=0,
       dragging=false, current=null;
     const section=document.createElement('section');
     section.className='sl-study';
-    section.innerHTML='<h2 id="sl-study-heading"></h2><label class="sl-study-toggle"><input type="checkbox" id="sl-study-toggle" aria-controls="sl-study-controls"> <span id="sl-study-toggle-label"></span></label><div id="sl-study-controls" hidden><div class="sl-study-radius"><label for="sl-study-radius" id="sl-study-radius-label"></label><output for="sl-study-radius" id="sl-study-radius-value"></output></div><input type="range" id="sl-study-radius" min="250" max="10000" value="2000" step="250"><button type="button" id="sl-study-centre"></button><button type="button" id="sl-study-local" hidden></button><p class="note" id="sl-study-how"></p><div class="sl-study-metrics" aria-live="polite" aria-atomic="true"><div><strong id="sl-study-length">–</strong><span id="sl-study-length-label"></span></div><div><strong id="sl-study-count">–</strong><span id="sl-study-count-label"></span></div></div><ul class="sl-study-classes" id="sl-study-classes"></ul><p class="note" id="sl-study-loaded" role="status"></p><p class="note" id="sl-study-scope"></p></div>';
+    section.innerHTML='<h2 id="sl-study-heading"></h2><label class="sl-study-toggle"><input type="checkbox" id="sl-study-toggle" aria-controls="sl-study-controls"> <span id="sl-study-toggle-label"></span></label><div id="sl-study-controls" hidden><div class="sl-study-radius"><label for="sl-study-radius" id="sl-study-radius-label"></label><output for="sl-study-radius" id="sl-study-radius-value"></output></div><input type="range" id="sl-study-radius" min="250" max="10000" value="2000" step="250"><button type="button" id="sl-study-centre"></button><button type="button" id="sl-study-local" hidden></button><p class="note" id="sl-study-how"></p><div class="sl-study-metrics" aria-live="polite" aria-atomic="true"><div><strong id="sl-study-length">–</strong><span id="sl-study-length-label"></span></div><div><strong id="sl-study-count">–</strong><span id="sl-study-count-label"></span></div></div><ul class="sl-study-classes" id="sl-study-classes"></ul><p class="note" id="sl-study-loaded" role="status"></p><p class="note" id="sl-study-scope"></p><div class="note" id="sl-study-education" hidden></div></div>';
     panel.append(section);
     const node=k=>section.querySelector('#sl-study-'+k), set=(k,v)=>{node(k).textContent=v};
-    const slider=node('radius');
+    const slider=node('radius');slider.value=String(radius);
     const isActive=()=>enabled&&!panel.hidden;
     function within([x,y]){
       if(!cityBounds)return [x,y];
@@ -195,7 +195,7 @@
     }
     function hideOverlay(){
       clearTimeout(pending);if(marker)marker.remove();marker=null;pin=null;
-      map.getSource(SOURCE)?.setData(empty());
+      map.getSource(SOURCE)?.setData(empty());onSelectionChange();
     }
     function present(next){
       const fmt=(n,d=0)=>n.toLocaleString('en',{maximumFractionDigits:d});
@@ -215,7 +215,7 @@
       clearTimeout(pending);
       pending=setTimeout(()=>{
         if(!isActive()||!center||dragging)return;
-        current=summarize(getRoads(),center,radius);present(current);
+        current=summarize(getRoads(),center,radius);present(current);onSelectionChange();
       },90);
     }
     refreshCurrent=refresh;
@@ -235,7 +235,7 @@
     map.on('moveend',refresh);
     new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     localize();
-    return {refresh,getSnapshot:()=>current};
+    return {refresh,getSnapshot:()=>current,getSelection:()=>isActive()&&center?{center:[...center],radius}:null};
   }
   return {mount,refresh:()=>refreshCurrent(),segmentLength,projector,summarize,ring};
 });

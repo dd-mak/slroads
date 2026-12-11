@@ -53,3 +53,9 @@ Reference: https://cityseer.benchmarkurbanism.com/guide/centrality/
 The About field guide is published as two static HTML editions. Edit the text in `scripts/build_about.py` and regenerate both with `python scripts/build_about.py`.
 
 **Freetown → School density** reads the bundled `data/freetown_schools.json` without Overpass. The national refresh recreates it with `python scripts/build_schools.py /path/to/extract.osm.pbf`. It counts OSM school records after grouping nearby matching names, not registered schools or educational access.
+
+### Freetown: walking to schools
+
+Enable **Walk to schools** to colour mapped pedestrian segments by shortest modeled walking distance to a connected school. Optional school and university markers start off. Universities are not routing destinations. The round selector still measures roads; in this mode, it also shows the pedestrian-network length within 800 m walking distance and the education places inside the circle. The study circle is an area filter, not a walking catchment.
+
+The saved OSM network, source date, education markers and method notes are described by `data/freetown_school_access.json`. Three same-date compact sidecars load only when walking access is enabled. Values are midpoint estimates; a disconnected segment can reflect incomplete mapping. Route access is not a claim about grade, safety, capacity, hours or step-free access.

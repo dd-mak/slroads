@@ -22,7 +22,7 @@ EN = dict(lang='en', file='about.html', about='About the project', country='Sier
  ('Street connections','Find streets that are easy to reach with few turns, or that sit on many such routes. These measures are not traffic counts.'),
  ('Circular study area','Draw the same radius around two locations and compare mapped road length and surface-tag gaps.'),
  ('School density','Inspect mapped schools on their own. A blank cell is a prompt to check a local source, not proof that no school exists.')],
- school='Try school density', learn_head='For teaching and urban research', learn='Free data matters when a class cannot buy a commercial dataset, and when another researcher needs to repeat the work. OpenStreetMap gives students, local mappers and researchers in Sierra Leone and across Africa a shared starting point. Funding teaching, local surveys and publication in the languages people use makes that data more useful.',
+ school='Explore walking access to schools', learn_head='For teaching and urban research', learn='Free data matters when a class cannot buy a commercial dataset, and when another researcher needs to repeat the work. OpenStreetMap gives students, local mappers and researchers in Sierra Leone and across Africa a shared starting point. Funding teaching, local surveys and publication in the languages people use makes that data more useful.',
  classwork='A practical exercise for classes at Fourah Bay College, Njala University or elsewhere: choose two 500 m circles in Freetown, compare street coverage and mapped services, then check a small sample in the field. Report the data date, what you verified and what is still unknown.',
  notice='Independent teaching suggestion; no university affiliation is implied.', sources_head='Data and attribution', snapshot='National snapshot and update date', citydata='Freetown street-network data', extract='Geofabrik source extract', credit='Map data © OpenStreetMap contributors (ODbL).')
 
@@ -38,7 +38,7 @@ KRI = dict(lang='kri', file='about-kri.html', about='Bɔt di prɔjɛkt', country
  ('Aw rod dɛn jɔyn','Si wich rod dɛn yu kin rich wit smɔl tɔn, ɔ wich wan de pan plɛnti rod. Dis nɔ bi trafik kɔnt.'),
  ('Stɔdi sakul','Put di sem sayz sakul na tu difrɛn ples. Kɔmpia rod lɛng ɛn usay sɔfɛs tag dɛn nɔ de.'),
  ('Aw plɛnti skul dɛn de pan di map','Luk skul dɛn ɔnlɛ. If wan sɛl ɛmti, chɛk wan lokal sɔs. Dat nɔ min se skul nɔ de.')],
- school='Opin di map fɔ skul dɛn', learn_head='Fɔ tichin ɛn siti risach', learn='Fri data impɔtant if klas nɔ ebul fɔ pe fɔ data, ɛn if ɔda risacha want du di sem stɔdi. OpenStreetMap gi studɛnt, mapa ɛn risacha dɛn na Salone ɛn ɔda pat na Afrika wan ples fɔ bigin. Sɔpɔt tichin, wɔk pan di grɔn ɛn di langwej dɛn we pipul de yuz.',
+ school='Luk aw pipul kin waka go skul', learn_head='Fɔ tichin ɛn siti risach', learn='Fri data impɔtant if klas nɔ ebul fɔ pe fɔ data, ɛn if ɔda risacha want du di sem stɔdi. OpenStreetMap gi studɛnt, mapa ɛn risacha dɛn na Salone ɛn ɔda pat na Afrika wan ples fɔ bigin. Sɔpɔt tichin, wɔk pan di grɔn ɛn di langwej dɛn we pipul de yuz.',
  classwork='Wan ɛksasayz fɔ klas na Fourah Bay College, Njala University ɔ ɔda ples: pik tu 500 m sakul na Fritɔŋ. Kɔmpia rod ɛn savis we de pan di map, dɛn go chɛk sɔm na di grɔn. Rayt di data det, wetin yu dɔn chɛk ɛn wetin yu stil nɔ no.',
  notice='Dis na aydía fɔ tichin; i nɔ bi yunivasiti patnaship.', sources_head='Data ɛn krɛdit', snapshot='Data fɔ Salone ɛn di det', citydata='Fritɔŋ rod nɛtwɔk data', extract='Geofabrik fayl', credit='Map data © OpenStreetMap contributors (ODbL).')
 
@@ -47,7 +47,7 @@ EN.update(
  plate="Freetown · Street segments in the analysis window",
  alt="Map of the Freetown streets used in the street-network analysis.",
  national_method="The saved road and path layer contains 111,427 unique OpenStreetMap ways from the 10 December 2026 Geofabrik extract. Ways are grouped into seven road and path classes. For surface completeness, compare kilometres with a recognised surface to total eligible kilometres. The unpaved share uses only kilometres with a recognised surface; unknown kilometres are shown separately. History has one comparable baseline so far. The rail layer is separate from these road counts.",
- city_intro="Choose a layer, enable analysis and click a cell or street segment to inspect the value. The live places layers use an approximate window around Freetown, not the city’s administrative boundary. The school and street-network layers are saved releases.",
+ city_intro="Choose a layer, enable analysis and click a cell or street segment to inspect the value. The live places layers use an approximate window around Freetown, not the city’s administrative boundary. The school walking-access layer and the street-network model are saved releases.",
  stats=[("225 m","Across each hexagon"),("800 m","Street-network distance"),("12,440","Modelled street segments")],
  tools=[
  ("Point-of-interest density","Counts OpenStreetMap places in hexagons 225 m across (about 0.044 km²). Filter food and drink, retail, education, healthcare or other services. Records are deduplicated by object ID, so a venue mapped as both a point and an area can still count twice. Colour breaks are recalculated for each filter; compare the counts, not the colours."),
@@ -56,7 +56,7 @@ EN.update(
  ("Angular integration","Highlights streets that connect to the local network with relatively few changes in direction. The Cityseer model uses 12,440 street segments, an 800 m network radius and an 800 m buffer around the study window. This is the 8 December 2026 model; high scores do not mean high footfall."),
  ("Angular choice","Highlights segments that lie on many least-turn routes within the same 800 m network radius. A high score is a reason to test a street’s role on the ground, not a traffic count. Compare choice and integration using the same release."),
  ("Circular study area","Select 250 m to 10 km in Freetown. The tool clips the currently selected and loaded road geometries to the circle, then sums their length and counts distinct OSM ways. At the example pin, with local roads on and tracks and paths off, the 500 m circle contains 14.83 km; 5.00 km have no recognised surface. The radius is straight-line, not a walking catchment."),
- ("School density","Counts saved records tagged amenity=school on the same hexagon grid: 154 mapped records across 131 occupied cells in the 10 December snapshot. Overlapping point and area records and nearby matching names (within 175 m) are grouped. A blank cell is a prompt to check the Ministry’s register or field evidence, not proof that no school exists.")
+ ("Walking access to schools","From the midpoint of each mapped street or path segment, estimate the shortest distance along the pedestrian network to a connected school. Bands are 400, 800, 1,200 and 1,600 metres, with disconnected segments shown separately. Use the circle to compare mapped network length within 800 m of a school. Optional school and university markers are off by default; universities are not routing destinations. Distances are not travel times, safety ratings or school catchment areas.")
  ])
 KRI.update(
  title="Opin map fɔ Salone", field="SLRoads Map Gayd",
@@ -72,7 +72,7 @@ KRI.update(
  ("Angular integration","Di tul sho rod dɛn we yu kin yuz fɔ rich ɔda rod wit smɔl tɔn. Di Cityseer mɔdɛl fɔ 8 Disɛmba 2026 yuz 12,440 pɔtin fɔ rod, 800 m pan di rod ɛn 800 m we rɔnd di stɔdi eria. Di nɔmba nɔ sho aw plɛnti pipul waka de."),
  ("Angular choice","Di tul sho pɔtin fɔ rod we de pan plɛnti rod we nid smɔl tɔn insay 800 m. Ay nɔmba kin ɛp yu pik usay fɔ go chɛk; i nɔ bi trafik kɔnt."),
  ("Stɔdi sakul","Pik 250 m go rich 10 km na Fritɔŋ. Wi mɛzhɔ di pɔtin dɛn insay di sakul fɔ rod we yu dɔn lod ɛn pik, dɛn wi kɔnt difrɛn OSM we dɛn. Na di ɛgzampul pin wit lokal rod ɔn ɛn trɛk ɛn futpat ɔf, 500 m sakul gɛt 14.83 km. Sɔfɛs fɔ 5.00 km nɔ klia. Na stret distans, nɔ bi aw fa yu kin waka."),
- ("Aw plɛnti skul dɛn de pan di map","Wi kɔnt amenity=school pan di sem grid: 154 rɛkɔd na 131 sɛl na 10 Disɛmba. Wi put pɔynt ɛn eria we de togɛda ɛn skul dɛn wit di sem nem insay 175 m togɛda. If sɛl ɛmti, chɛk di Ministri list ɔ go luk. I nɔ min se skul nɔ de.")
+ ("Waka go skul","Frɔm di midul pan rod ɔ futpat, wi ɛstimɛt di shotest waka distans go na di nia skul we jɔyn wit di rod. Di grup dɛn na 400, 800, 1,200 ɛn 1,600 m. Rod we nɔ jɔyn wit skul de sepret. Yuz di sakul fɔ kɔmpia waka rod lɛng insay 800 m. Skul ɛn yunivasiti pɔynt dɛn de ɔf fɔ bigin. Yunivasiti nɔ de insay di waka kɔnt. Dis nɔ sho waka tɛm ɔ if di rod sef.")
  ])
 
 EN.update(
@@ -81,7 +81,7 @@ EN.update(
  mission_work="A gap on the map is a lead for local verification. A road without a surface tag is a survey priority, not an unpaved road. If fieldwork confirms a change, contribute the correction back to OpenStreetMap so it benefits everyone, not just this atlas.",
  open_head="Open data and reuse",
  open_intro="Use the atlas without an account. Download the road selection as GeoJSON for QGIS or as CSV for a spreadsheet. For a repeatable study, keep the extract date, study boundary and filters with your results. The live places layers can change between sessions.",
- open_links=["Snapshot date and file index","Road quality by class","Freetown street-network GeoJSON","Freetown school data"],
+ open_links=["Snapshot date and file index","Road quality by class","Freetown street-network GeoJSON","Freetown walking network and education data"],
  terms="Credit OpenStreetMap and its contributors when reusing the map data. If you publicly share an adapted OSM database, the ODbL share-alike terms apply. The SLRoads code has a separate MIT licence.",
  license="OSM data licence (ODbL)", code_license="Source code licence (MIT)",
  partner_head="Work with SLRoads",
@@ -99,7 +99,7 @@ KRI.update(
  mission_work="If somtin nɔ de pan di map, na tin fɔ go chɛk. If rod nɔ gɛt sɔfɛs tag, dat nɔ min se na grɔn rod. We yu chɛk am na di grɔn ɛn yu si chenj, kɔrɛkt am na OpenStreetMap so ɔlman kin yuz di kɔrɛkshɔn.",
  open_head="Opin data ɛn aw fɔ yuz am",
  open_intro="Yuz di map witawt akaunt. Dawnlod di rod dɛn we yu pik as GeoJSON fɔ QGIS ɔ CSV fɔ spreadsheet. Fɔ mek ɔda pɔsin du di sem stɔdi, kip di data det, di bɔnda ɛn di filta dɛn we yu yuz. Di layv data fɔ ples dɛn kin chenj.",
- open_links=["Data det ɛn fayl list","Rod kwaliti bay kayn","Fritɔŋ rod nɛtwɔk GeoJSON","Fritɔŋ skul data"],
+ open_links=["Data det ɛn fayl list","Rod kwaliti bay kayn","Fritɔŋ rod nɛtwɔk GeoJSON","Fritɔŋ waka rod ɛn skul data"],
  terms="Gi OpenStreetMap ɛn di pipul we mek di map krɛdit. If yu chenj di OSM database ɛn gi ɔlman am, fɔlo di ODbL rul fɔ gi am wit di sem laysɛns. Di kɔd fɔ SLRoads gɛt i yon MIT laysɛns.",
  license="Laysɛns fɔ OSM data (ODbL)", code_license="Laysɛns fɔ di kɔd (MIT)",
  partner_head="Wɔk wit SLRoads",
@@ -117,14 +117,14 @@ def page(v):
     k=v['lang']=='kri'
     atlas='./?lang=kri' if k else './'
     city='./?view=freetown'+('&amp;lang=kri' if k else '')
-    schools=city+'&amp;analysis=schools'
+    schools=city+'&amp;analysis=school-walk'
     canonical=SITE+v['file']
     seo=('Opin Map fɔ Salone ɛn Fritɔŋ Siti Stɔdi' if k else 'Sierra Leone Open Mapping Atlas and Freetown Urban Analysis')+' | SLRoads'
     info={'@context':'https://schema.org','@type':'AboutPage','name':seo,'description':v['description'],'url':canonical,'inLanguage':v['lang'],'isPartOf':{'@type':'WebSite','name':'SLRoads','url':SITE}}
     tools=''.join(f'<div><dt>{e(n)}</dt><dd>{e(t)}</dd></div>' for n,t in v['tools'])
     repo='https://github.com/dd-mak/slroads'
     odb='https://opendatacommons.org/licenses/odbl/1-0/'
-    files=('data/meta.json','data/quality.json','data/freetown_syntax.geojson','data/freetown_schools.json')
+    files=('data/meta.json','data/quality.json','data/freetown_syntax.geojson','data/freetown_school_access.json')
     datasets=''.join(f'<li><a href="{path}">{e(label)}</a></li>' for path,label in zip(files,v['open_links'],strict=True))
     partners=''.join(f'<div><dt>{e(n)}</dt><dd>{e(t)}</dd></div>' for n,t in v['partners'])
     jump=''.join(f'<a href="#{key}">{e(v[label])}</a>' for key,label in [('mission','mission_head'),('freetown','city_head'),('open-data','open_head'),('partnerships','partner_head')])

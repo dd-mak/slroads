@@ -17,11 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Install dependencies
+        run: python -m pip install osmium==4.3.0 shapely==2.2.0
       - name: Test analytics
         run: python -m unittest discover -s scripts -p 'test_*.py'
       - name: Download the Sierra Leone OpenStreetMap extract
         run: |
-          python -m pip install osmium==4.3.0 shapely==2.2.0
           cd /tmp
           base=https://download.geofabrik.de/africa
           curl --fail --location --retry 3 "$base/sierra-leone-latest.osm.pbf" -o sierra-leone-latest.osm.pbf
@@ -31,6 +32,7 @@ jobs:
         run: |
           python scripts/build_data.py --pbf /tmp/sierra-leone-latest.osm.pbf
           python scripts/build_schools.py /tmp/sierra-leone-latest.osm.pbf
+          python scripts/build_school_access.py /tmp/sierra-leone-latest.osm.pbf
       - name: Commit changes
         run: |
           git config user.name "github-actions"
