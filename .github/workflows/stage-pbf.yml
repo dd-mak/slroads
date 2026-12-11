@@ -1,0 +1,27 @@
+name: Stage Sierra Leone road snapshot
+on:
+  push:
+    branches: [slroads-refresh-review]
+    paths: [scripts/build_data.py]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install osmium==4.3.0
+      - run: |
+          curl -fsSL --retry 3 https://download.geofabrik.de/africa/sierra-leone-261210.osm.pbf -o /tmp/sierra-leone.osm.pbf
+          echo '815c442f948de04fd80bbf0e7a3d80206f61746d5d74686a9db80fab78a633bf  /tmp/sierra-leone.osm.pbf' | sha256sum -c -
+          python -m unittest discover -s scripts -p 'test_*.py'
+          python scripts/build_data.py --pbf /tmp/sierra-leone.osm.pbf
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet || git commit -m 'Validate one-source Sierra Leone road snapshot'
+          git push origin HEAD:slroads-refresh-review
