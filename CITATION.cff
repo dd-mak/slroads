@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "SLRoads: Open Geospatial Analytics Platform for Sierra Leone"
+type: software
+authors:
+  - family-names: Makedonskii
+    given-names: Daniil
+repository-code: "https://github.com/dd-mak/slroads"
+url: "https://dd-mak.github.io/slroads/"
+license: MIT
+abstract: >-
+  SLRoads is an open-source geospatial research platform for Sierra Leone, combining nationwide transport infrastructure analysis with urban analytics for Freetown. It provides interactive road and railway mapping, road classification, surface, speed limit, street lighting and track-grade indicators, mapped road lengths, OSM attribute coverage and monthly historical observations. Freetown tools include movable study areas, school density, educational facility mapping and modeled pedestrian-network distances to schools. An experimental Cityseer-based workflow computes angular integration and choice indicators for urban street networks. Automated workflows process Geofabrik OpenStreetMap extracts, validate geometries and counts, and produce reproducible GeoJSON, CSV and statistical datasets. The platform offers English and Krio interfaces and supports research in regional economics, infrastructure disparities, spatial inequality, urban morphology and educational accessibility. Indicators describe mapped infrastructure and modeled network properties, not verified physical completeness or observed travel behavior; local validation is required.
+keywords:
+  - OpenStreetMap
+  - Sierra Leone
+  - Freetown
+  - geospatial analytics
+  - regional economics
+  - urban analytics
+  - transport infrastructure
+  - educational accessibility
+  - space syntax
