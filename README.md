@@ -1,12 +1,12 @@
 # Sierra Leone Road Network · #31DayOSMChallenge
 
-[Open the interactive map](https://dd-mak.github.io/slroads/).
+[Open the interactive map](https://dd-mak.github.io/slroads/) · Field guide: [English](https://dd-mak.github.io/slroads/about.html) · [Krio](https://dd-mak.github.io/slroads/about-kri.html).
 
 Road network explorer for Sierra Leone using OpenStreetMap, MapLibre GL JS and GitHub Pages. Speed limits, street lighting, surface, track grade, railway overlay, English/Krio, dark mode and GeoJSON/CSV exports.
 
 ## Data pipeline
 
-The monthly workflow downloads the seven road groups, validates their geometry, unique way IDs and counts, and calculates nationwide and per-class aggregates. A failed group or a count drop exceeding 20% aborts publication; inspect unexpected legitimate drops before changing the guard. Existing published files are preserved on download or validation failure.
+The monthly workflow downloads a single [Geofabrik Sierra Leone OpenStreetMap extract](https://download.geofabrik.de/africa/sierra-leone/index.html), checks its checksum, then builds seven road groups. It validates geometry, unique way IDs and counts, and calculates nationwide and per-class aggregates. The map and reports use the extract’s source date, not the build date. A failed group or a count drop exceeding 20% aborts publication; inspect unexpected legitimate drops before changing the guard. Existing published files are preserved on download or validation failure.
 
 | File | Contents |
 |---|---|
@@ -16,7 +16,7 @@ The monthly workflow downloads the seven road groups, validates their geometry, 
 | `data/quality.json` | Eligible, tagged and usable way counts and lengths |
 | `data/history.json` | One complete observation per UTC month, nationwide and by class |
 
-Analytics files appear after the first successful upgraded build. Existing map file names and metadata fields are retained. The current frontend is unchanged.
+The Geofabrik extract is a snapshot boundary, not a legal boundary; some cross-border ways may extend beyond it. History uses comparable snapshots from the same extraction method. One observation is a baseline, not a trend.
 
 ## Methodology
 
@@ -26,13 +26,15 @@ Lengths are sums of mapped OSM way geometries (km), including paths and tracks w
 
 Automatic: first day of each month at 03:00 UTC.
 Manual: Actions → Update road data → Run workflow.
-Local: `python -m unittest discover -s scripts -p 'test_*.py'` then `python scripts/build_data.py`.
+Local: install `osmium==4.3.0`, download and verify the Geofabrik Sierra Leone PBF, run `python -m unittest discover -s scripts -p 'test_*.py'`, then `python scripts/build_data.py --pbf /path/to/sierra-leone.osm.pbf`.
+
+In the **Freetown** tab, choose **Show study circle** to measure selected road length inside a movable circle. Its radius is straight-line; it measures the roads currently loaded and selected, not walking access or the physical network’s completeness. Run `node --test test-study-area.cjs` for circle geometry tests.
 
 ## Deploy
 
 Settings → Pages → Deploy from branch → main / root.
 
-Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Basemap © CARTO.
+Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Basemap © CARTO, with an OpenStreetMap raster basemap in the Leaflet fallback when WebGL is unavailable.
 
 ## Experimental Freetown Space Syntax
 
@@ -47,3 +49,7 @@ These are experimental theoretical network indicators, not observed movement, an
 Local: install `scripts/requirements-urban.txt`, run `python scripts/build_urban.py --smoke-test`, then `python scripts/build_urban.py`.
 
 Reference: https://cityseer.benchmarkurbanism.com/guide/centrality/
+
+The About field guide is published as two static HTML editions. Edit the text in `scripts/build_about.py` and regenerate both with `python scripts/build_about.py`.
+
+**Freetown → School density** reads the bundled `data/freetown_schools.json` without Overpass. The national refresh recreates it with `python scripts/build_schools.py /path/to/extract.osm.pbf`. It counts OSM school records after grouping nearby matching names, not registered schools or educational access.

@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -18,11 +19,21 @@ jobs:
         with: { python-version: '3.12' }
       - name: Test analytics
         run: python -m unittest discover -s scripts -p 'test_*.py'
+      - name: Download the Sierra Leone OpenStreetMap extract
+        run: |
+          python -m pip install osmium==4.3.0 shapely==2.2.0
+          cd /tmp
+          base=https://download.geofabrik.de/africa
+          curl --fail --location --retry 3 "$base/sierra-leone-latest.osm.pbf" -o sierra-leone-latest.osm.pbf
+          curl --fail --location --retry 3 "$base/sierra-leone-latest.osm.pbf.md5" -o sierra-leone-latest.osm.pbf.md5
+          md5sum --check sierra-leone-latest.osm.pbf.md5
       - name: Build validated snapshot
-        run: python scripts/build_data.py
+        run: |
+          python scripts/build_data.py --pbf /tmp/sierra-leone-latest.osm.pbf
+          python scripts/build_schools.py /tmp/sierra-leone-latest.osm.pbf
       - name: Commit changes
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || (git commit -m "Update road data $(date -u +%F)" && git push)
+          git diff --cached --quiet || (git commit -m "Update road data $(date -u +%F)" && git pull --rebase origin main && git push)
