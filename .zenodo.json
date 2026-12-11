@@ -1,0 +1,35 @@
+{
+  "title": "SLRoads: Open Geospatial Analytics Platform for Sierra Leone",
+  "description": "<p>SLRoads is an open-source geospatial research platform for Sierra Leone, combining nationwide transport infrastructure analysis with urban analytics for Freetown. It provides interactive road and railway mapping, road classification, surface, speed limit, street lighting and track-grade indicators, mapped road lengths, OSM attribute coverage and monthly historical observations. Freetown tools include movable study areas, school density, educational facility mapping and modeled pedestrian-network distances to schools. An experimental Cityseer-based workflow computes angular integration and choice indicators for urban street networks. Automated workflows process Geofabrik OpenStreetMap extracts, validate geometries and counts, and produce reproducible GeoJSON, CSV and statistical datasets. The platform offers English and Krio interfaces and supports research in regional economics, infrastructure disparities, spatial inequality, urban morphology and educational accessibility. Indicators describe mapped infrastructure and modeled network properties, not verified physical completeness or observed travel behavior; local validation is required.</p><p>Software is licensed under MIT. OpenStreetMap-derived data are subject to the Open Database Licence (ODbL); see project documentation for attribution and limitations.</p>",
+  "creators": [
+    {
+      "name": "Makedonskii, Daniil"
+    }
+  ],
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "OpenStreetMap",
+    "Sierra Leone",
+    "Freetown",
+    "geospatial analytics",
+    "regional economics",
+    "urban analytics",
+    "transport infrastructure",
+    "educational accessibility",
+    "space syntax"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://dd-mak.github.io/slroads/",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://wiki.openstreetmap.org/wiki/SLRoads",
+      "relation": "isDescribedBy",
+      "scheme": "url"
+    }
+  ]
+}
