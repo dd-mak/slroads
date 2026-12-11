@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Makedonskii
     given-names: Daniil
+    orcid: "https://orcid.org/0009-0009-3682-4128"
 repository-code: "https://github.com/dd-mak/slroads"
 url: "https://dd-mak.github.io/slroads/"
 license: MIT
